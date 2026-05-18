@@ -1,0 +1,122 @@
+[
+  {
+    "id": "9c6a3e11-7618-455b-9a94-363503050e3c",
+    "task": "Issue refund",
+    "description": "Issue $2,400 refund to customer #8821 \u2014 triggered by auto dispute resolution",
+    "risk_level": "HIGH",
+    "status": "approved",
+    "agent_id": "HaltioAgent-01",
+    "timestamp": "2026-05-13 01:58:54 UTC",
+    "resolved_at": "2026-05-13 02:02:18 UTC"
+  },
+  {
+    "id": "61ac0dc4-034b-4e2e-9ba4-af42ff841457",
+    "task": "Delete user accounts",
+    "description": "Permanently delete 1,247 inactive user accounts from the database \u2014 triggered by GDPR cleanup policy",
+    "risk_level": "HIGH",
+    "status": "timed-out",
+    "agent_id": "HaltioAgent-01",
+    "timestamp": "2026-05-13 02:02:20 UTC",
+    "resolved_at": "2026-05-13 02:07:21 UTC"
+  },
+  {
+    "id": "92988802-69c9-48cc-afce-89fdea61f695",
+    "task": "Send bulk email",
+    "description": "Send promotional email to 12,000 subscribers \u2014 triggered by campaign scheduler",
+    "risk_level": "MEDIUM",
+    "status": "approved",
+    "agent_id": "HaltioAgent-01",
+    "timestamp": "2026-05-13 02:07:23 UTC",
+    "resolved_at": "2026-05-13 02:09:57 UTC"
+  },
+  {
+    "id": "806c5db1-6660-45eb-b3f9-6fb9bc640624",
+    "task": "Issue refund",
+    "description": "Issue $2,400 refund to customer #8821 \u2014 triggered by auto dispute resolution",
+    "risk_level": "HIGH",
+    "status": "rejected",
+    "agent_id": "HaltioAgent-01",
+    "timestamp": "2026-05-13 02:09:12 UTC",
+    "resolved_at": "2026-05-13 02:10:00 UTC"
+  },
+  {
+    "id": "eb18c4e3-0b1e-4940-a748-9f94309fc803",
+    "task": "Delete user accounts",
+    "description": "Permanently delete 1,247 inactive user accounts from the database \u2014 triggered by GDPR cleanup policy",
+    "risk_level": "HIGH",
+    "status": "timed-out",
+    "agent_id": "HaltioAgent-01",
+    "timestamp": "2026-05-13 02:10:02 UTC",
+    "resolved_at": "2026-05-13 02:15:03 UTC"
+  },
+  {
+    "id": "69aac130-ff2b-46b4-b522-10391f9e80ba",
+    "task": "Send bulk email",
+    "description": "Send promotional email to 12,000 subscribers \u2014 triggered by campaign scheduler",
+    "risk_level": "MEDIUM",
+    "status": "timed-out",
+    "agent_id": "HaltioAgent-01",
+    "timestamp": "2026-05-13 02:15:05 UTC",
+    "resolved_at": "2026-05-13 02:20:06 UTC"
+  },
+  {
+    "id": "c6f2efae-8f9c-44a0-bac3-431eb6ff5d95",
+    "task": "Place purchase order",
+    "description": "Place purchase order for 500 units at $18,000 total \u2014 triggered by inventory reorder rule",
+    "risk_level": "HIGH",
+    "status": "timed-out",
+    "agent_id": "HaltioAgent-01",
+    "timestamp": "2026-05-13 02:20:08 UTC",
+    "resolved_at": "2026-05-13 02:25:09 UTC"
+  },
+  {
+    "id": "f22abc93-9412-401a-b873-9456afa65f33",
+    "task": "Generate sales report",
+    "description": "Generate and export monthly sales report to PDF",
+    "risk_level": "LOW",
+    "status": "auto-approved",
+    "agent_id": "HaltioAgent-01",
+    "timestamp": "2026-05-13 02:25:11 UTC",
+    "resolved_at": "2026-05-13 02:25:11 UTC"
+  },
+  {
+    "id": "791057f7-32fe-40df-89d2-24d5a7f4a691",
+    "task": "Issue refund",
+    "description": "Issue $2,400 refund to customer #8821 \u2014 triggered by auto dispute resolution",
+    "risk_level": "HIGH",
+    "status": "approved",
+    "agent_id": "HaltioAgent-01",
+    "timestamp": "2026-05-13 03:23:11 UTC",
+    "resolved_at": "2026-05-13 03:25:23 UTC"
+  },
+  {
+    "id": "4f7f2bbf-e35b-4592-ba6c-16ec2d7ff7c2",
+    "task": "Delete user accounts",
+    "description": "Permanently delete 1,247 inactive user accounts from the database \u2014 triggered by GDPR cleanup policy",
+    "risk_level": "HIGH",
+    "status": "approved",
+    "agent_id": "HaltioAgent-01",
+    "timestamp": "2026-05-13 03:25:25 UTC",
+    "resolved_at": "2026-05-13 06:07:59 UTC"
+  },
+  {
+    "id": "d18f99ff-d40c-443f-8b64-d2caee821ffd",
+    "task": "Issue refund",
+    "description": "Issue $2,400 refund to customer #8821 \u2014 triggered by auto dispute resolution",
+    "risk_level": "HIGH",
+    "status": "rejected",
+    "agent_id": "HaltioAgent-01",
+    "timestamp": "2026-05-13 06:07:12 UTC",
+    "resolved_at": "2026-05-13 06:08:06 UTC"
+  },
+  {
+    "id": "eb1fdd50-ea77-4dad-a816-1db734f798b2",
+    "task": "Delete user accounts",
+    "description": "Permanently delete 1,247 inactive user accounts from the database \u2014 triggered by GDPR cleanup policy",
+    "risk_level": "HIGH",
+    "status": "pending",
+    "agent_id": "HaltioAgent-01",
+    "timestamp": "2026-05-13 06:08:08 UTC",
+    "resolved_at": null
+  }
+]

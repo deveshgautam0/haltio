@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Haltio — Human-in-the-Loop AI Governance</title>
+<meta name="description" content="Haltio approval dashboard — review and approve AI agent actions in real time."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:        #0D1117;
+    --card:      #161B22;
+    --border:    #30363D;
+    --text:      #E6EDF3;
+    --muted:     #7D8590;
+    --high:      #FF4444;
+    --medium:    #FF8C00;
+    --low:       #00CC66;
+    --approved:  #00CC66;
+    --rejected:  #FF4444;
+    --pending:   #FF8C00;
+    --accent:    #58A6FF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace;min-height:100vh;}
+
+  /* ── TOP BAR ── */
+  .topbar{
+    display:flex;align-items:center;gap:14px;
+    padding:18px 32px;
+    background:linear-gradient(135deg,#161B22 0%,#0D1117 100%);
+    border-bottom:1px solid var(--border);
+    position:sticky;top:0;z-index:100;
+    backdrop-filter:blur(12px);
+  }
+  .shield{font-size:26px;line-height:1;}
+  .wordmark{font-size:22px;font-weight:700;letter-spacing:-.5px;color:#fff;}
+  .wordmark span{color:var(--accent);}
+  .subtitle{font-size:11px;color:var(--muted);margin-left:4px;font-family:'IBM Plex Sans',sans-serif;font-weight:400;letter-spacing:.5px;}
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--low);animation:pulse-dot 1.5s ease-in-out infinite;}
+  .live-label{font-size:11px;color:var(--low);letter-spacing:.5px;}
+  @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.7);}}
+
+  /* ── LAYOUT ── */
+  .main{display:grid;grid-template-columns:35% 35% 30%;gap:0;height:calc(100vh - 65px);}
+  .col{padding:24px 20px;overflow-y:auto;border-right:1px solid var(--border);}
+  .col:last-child{border-right:none;}
+
+  .col-title{
+    font-size:11px;font-weight:600;letter-spacing:1.5px;color:var(--muted);
+    text-transform:uppercase;margin-bottom:18px;padding-bottom:10px;
+    border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;
+  }
+  .col-title .count{
+    background:var(--border);color:var(--text);
+    font-size:10px;padding:2px 7px;border-radius:10px;
+  }
+
+  /* ── PENDING CARDS ── */
+  .pending-card{
+    background:var(--card);border-radius:10px;padding:18px;margin-bottom:16px;
+    border:1.5px solid transparent;
+    animation:border-pulse 2s ease-in-out infinite;
+    position:relative;overflow:hidden;
+  }
+  .pending-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--pending),#FF4444,var(--pending));
+    background-size:200% 100%;animation:shimmer 2s linear infinite;
+  }
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  @keyframes border-pulse{
+    0%,100%{border-color:rgba(255,140,0,.4);box-shadow:0 0 0 0 rgba(255,140,0,0);}
+    50%{border-color:rgba(255,140,0,.9);box-shadow:0 0 16px 2px rgba(255,140,0,.15);}
+  }
+  .card-task{font-size:15px;font-weight:600;color:#fff;margin-bottom:6px;}
+  .card-desc{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:12px;font-family:'IBM Plex Sans',sans-serif;}
+  .card-meta{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .badge{
+    font-size:10px;font-weight:700;padding:3px 10px;border-radius:4px;letter-spacing:.8px;
+  }
+  .badge-HIGH{background:rgba(255,68,68,.15);color:var(--high);border:1px solid rgba(255,68,68,.4);}
+  .badge-MEDIUM{background:rgba(255,140,0,.15);color:var(--medium);border:1px solid rgba(255,140,0,.4);}
+  .badge-LOW{background:rgba(0,204,102,.15);color:var(--low);border:1px solid rgba(0,204,102,.4);}
+  .card-time{font-size:10px;color:var(--muted);}
+  .card-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .btn-approve,.btn-reject{
+    padding:11px;border:none;border-radius:7px;font-family:'IBM Plex Mono',monospace;
+    font-size:12px;font-weight:700;letter-spacing:.8px;cursor:pointer;
+    transition:all .15s ease;
+  }
+  .btn-approve{
+    background:rgba(0,204,102,.15);color:var(--low);
+    border:1.5px solid rgba(0,204,102,.5);
+  }
+  .btn-approve:hover{background:var(--low);color:#000;transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,204,102,.3);}
+  .btn-reject{
+    background:rgba(255,68,68,.15);color:var(--high);
+    border:1.5px solid rgba(255,68,68,.5);
+  }
+  .btn-reject:hover{background:var(--high);color:#fff;transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,68,68,.3);}
+  .btn-approve:active,.btn-reject:active{transform:translateY(0);}
+  .empty-state{text-align:center;padding:48px 16px;color:var(--muted);font-size:13px;line-height:2;}
+  .empty-icon{font-size:36px;margin-bottom:12px;}
+
+  /* ── DECISION LOG ── */
+  .log-entry{
+    display:flex;align-items:flex-start;gap:12px;padding:12px 14px;
+    background:var(--card);border-radius:8px;margin-bottom:10px;
+    border-left:3px solid var(--border);transition:border-color .2s;
+  }
+  .log-entry.approved{border-left-color:var(--approved);}
+  .log-entry.rejected{border-left-color:var(--rejected);}
+  .log-entry.auto-approved{border-left-color:var(--low);opacity:.8;}
+  .log-entry.timed-out{border-left-color:var(--muted);}
+  .log-icon{font-size:16px;margin-top:1px;flex-shrink:0;}
+  .log-body{flex:1;min-width:0;}
+  .log-task{font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .log-meta{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap;}
+  .log-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:3px;letter-spacing:.5px;}
+  .log-badge.approved{background:rgba(0,204,102,.15);color:var(--approved);}
+  .log-badge.rejected{background:rgba(255,68,68,.15);color:var(--rejected);}
+  .log-badge.auto-approved{background:rgba(0,204,102,.1);color:var(--low);}
+  .log-badge.timed-out{background:rgba(125,133,144,.15);color:var(--muted);}
+  .log-time{font-size:9px;color:var(--muted);}
+
+  /* ── AGENT STATUS ── */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+  .stat-card{
+    background:var(--card);border-radius:10px;padding:16px;
+    border:1px solid var(--border);text-align:center;
+  }
+  .stat-value{font-size:28px;font-weight:700;line-height:1;}
+  .stat-label{font-size:9px;color:var(--muted);margin-top:6px;letter-spacing:.8px;text-transform:uppercase;}
+  .stat-pending .stat-value{color:var(--pending);}
+  .stat-approved .stat-value{color:var(--approved);}
+  .stat-rejected .stat-value{color:var(--rejected);}
+  .stat-auto .stat-value{color:var(--accent);}
+
+  .agent-info{background:var(--card);border-radius:10px;padding:16px;border:1px solid var(--border);margin-bottom:12px;}
+  .agent-info-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px;}
+  .agent-info-row:last-child{border-bottom:none;}
+  .agent-info-label{color:var(--muted);}
+  .agent-info-value{color:#fff;font-weight:500;}
+  .status-online{color:var(--low);}
+
+  .uptime-bar{background:var(--card);border-radius:10px;padding:16px;border:1px solid var(--border);}
+  .uptime-title{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+  #uptime-display{font-size:22px;font-weight:600;color:var(--accent);}
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar{width:5px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="shield">🛡️</div>
+  <div>
+    <div class="wordmark">Halt<span>io</span></div>
+    <div class="subtitle">Human-in-the-Loop AI Governance</div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-dot"></div>
+    <div class="live-label">LIVE</div>
+  </div>
+</header>
+
+<!-- MAIN GRID -->
+<div class="main">
+
+  <!-- LEFT: PENDING -->
+  <div class="col" id="col-pending">
+    <div class="col-title">
+      ⏳ Pending Approvals
+      <span class="count" id="pending-count">0</span>
+    </div>
+    <div id="pending-list">
+      <div class="empty-state">
+        <div class="empty-icon">✨</div>
+        No pending approvals.<br/>Waiting for agent tasks…
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: DECISION LOG -->
+  <div class="col" id="col-log">
+    <div class="col-title">
+      📋 Decision Log
+      <span class="count" id="log-count">0</span>
+    </div>
+    <div id="log-list">
+      <div class="empty-state">
+        <div class="empty-icon">📂</div>
+        No decisions yet.
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: AGENT STATUS -->
+  <div class="col" id="col-status">
+    <div class="col-title">🤖 Agent Status</div>
+
+    <div class="stat-grid">
+      <div class="stat-card stat-pending">
+        <div class="stat-value" id="s-pending">0</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card stat-approved">
+        <div class="stat-value" id="s-approved">0</div>
+        <div class="stat-label">Approved</div>
+      </div>
+      <div class="stat-card stat-rejected">
+        <div class="stat-value" id="s-rejected">0</div>
+        <div class="stat-label">Rejected</div>
+      </div>
+      <div class="stat-card stat-auto">
+        <div class="stat-value" id="s-auto">0</div>
+        <div class="stat-label">Auto-approved</div>
+      </div>
+    </div>
+
+    <div class="agent-info">
+      <div class="agent-info-row">
+        <span class="agent-info-label">Agent ID</span>
+        <span class="agent-info-value" id="agent-id-display">—</span>
+      </div>
+      <div class="agent-info-row">
+        <span class="agent-info-label">Status</span>
+        <span class="agent-info-value status-online">● Online</span>
+      </div>
+      <div class="agent-info-row">
+        <span class="agent-info-label">Dashboard</span>
+        <span class="agent-info-value">localhost:8000</span>
+      </div>
+      <div class="agent-info-row">
+        <span class="agent-info-label">Total tasks</span>
+        <span class="agent-info-value" id="s-total">0</span>
+      </div>
+    </div>
+
+    <div class="uptime-bar">
+      <div class="uptime-title">Uptime</div>
+      <div id="uptime-display">00:00:00</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const startTime = Date.now();
+
+  // ── Uptime counter ──
+  setInterval(() => {
+    const s = Math.floor((Date.now() - startTime) / 1000);
+    const hh = String(Math.floor(s / 3600)).padStart(2,'0');
+    const mm = String(Math.floor((s % 3600) / 60)).padStart(2,'0');
+    const ss = String(s % 60).padStart(2,'0');
+    document.getElementById('uptime-display').textContent = `${hh}:${mm}:${ss}`;
+  }, 1000);
+
+  // ── Helpers ──
+  function riskBadge(level) {
+    const l = (level||'').toUpperCase();
+    return `<span class="badge badge-${l}">${l}</span>`;
+  }
+
+  function fmtTime(ts) {
+    if (!ts) return '—';
+    const d = new Date(ts.replace(' UTC','Z'));
+    if (isNaN(d)) return ts;
+    return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
+
+  function statusIcon(status) {
+    return {approved:'✅', rejected:'🚫', 'auto-approved':'⚡', 'timed-out':'⏱️', pending:'⏳'}[status] || '❓';
+  }
+
+  // ── Approve / Reject ──
+  async function decide(id, action) {
+    const btn = document.getElementById(`btn-${action}-${id}`);
+    if (btn) { btn.disabled = true; btn.textContent = action === 'approve' ? 'Approving…' : 'Rejecting…'; }
+    try {
+      await fetch(`/api/${action}?id=${encodeURIComponent(id)}`, {method:'POST'});
+    } catch(e) { console.error(e); }
+    await refresh();
+  }
+
+  // ── Main render ──
+  async function refresh() {
+    let data = [];
+    try {
+      const r = await fetch('/api/approvals');
+      data = await r.json();
+    } catch(e) { return; }
+
+    const pending = data.filter(d => d.status === 'pending');
+    const decided = data.filter(d => d.status !== 'pending').reverse();
+
+    // Stats
+    document.getElementById('s-pending').textContent  = pending.length;
+    document.getElementById('s-approved').textContent = data.filter(d=>d.status==='approved').length;
+    document.getElementById('s-rejected').textContent = data.filter(d=>d.status==='rejected').length;
+    document.getElementById('s-auto').textContent     = data.filter(d=>d.status==='auto-approved').length;
+    document.getElementById('s-total').textContent    = data.length;
+    document.getElementById('pending-count').textContent = pending.length;
+    document.getElementById('log-count').textContent     = decided.length;
+
+    // Agent ID from first entry
+    const firstAgent = data.find(d=>d.agent_id);
+    document.getElementById('agent-id-display').textContent = firstAgent ? firstAgent.agent_id : '—';
+
+    // Pending list
+    const pendingEl = document.getElementById('pending-list');
+    if (pending.length === 0) {
+      pendingEl.innerHTML = `<div class="empty-state"><div class="empty-icon">✨</div>No pending approvals.<br/>Waiting for agent tasks…</div>`;
+    } else {
+      pendingEl.innerHTML = pending.map(d => `
+        <div class="pending-card" id="card-${d.id}">
+          <div class="card-task">${escHtml(d.task)}</div>
+          <div class="card-desc">${escHtml(d.description)}</div>
+          <div class="card-meta">
+            ${riskBadge(d.risk_level)}
+            <span class="card-time">⏱ ${fmtTime(d.timestamp)}</span>
+          </div>
+          <div class="card-buttons">
+            <button class="btn-approve" id="btn-approve-${d.id}" onclick="decide('${d.id}','approve')">✅ APPROVE</button>
+            <button class="btn-reject"  id="btn-reject-${d.id}"  onclick="decide('${d.id}','reject')">🚫 REJECT</button>
+          </div>
+        </div>`).join('');
+    }
+
+    // Decision log
+    const logEl = document.getElementById('log-list');
+    if (decided.length === 0) {
+      logEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📂</div>No decisions yet.</div>`;
+    } else {
+      logEl.innerHTML = decided.map(d => `
+        <div class="log-entry ${d.status}">
+          <div class="log-icon">${statusIcon(d.status)}</div>
+          <div class="log-body">
+            <div class="log-task" title="${escHtml(d.description)}">${escHtml(d.task)}</div>
+            <div class="log-meta">
+              ${riskBadge(d.risk_level)}
+              <span class="log-badge ${d.status}">${d.status.toUpperCase()}</span>
+              <span class="log-time">${fmtTime(d.resolved_at || d.timestamp)}</span>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+  }
+
+  function escHtml(str) {
+    return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Boot
+  refresh();
+  setInterval(refresh, 2000);
+</script>
+</body>
+</html>
